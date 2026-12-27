@@ -2,47 +2,88 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}Resumo{% endblock %} · PG.AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/escuro.css' %}" media="(prefers-color-scheme: dark)" data-tema-escuro>
+    <script src="{% static 'js/tema.js' %}"></script>
+    {% block extra_css %}{% endblock %}
     <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </head>
-<body{% if request.method == 'POST' %} data-submitted{% endif %}>
+<body class="tela-{{ request.resolver_match.url_name }}{% if result %} tem-resultado{% endif %}"{% if request.method == 'POST' %} data-submitted{% endif %}>
     {% with current=request.resolver_match.url_name %}
-    <header class="topbar">
-        <div class="topbar__inner">
-            <a class="brand" href="{% url 'index' %}">PG.AI</a>
-            <nav class="tabs" aria-label="Seções">
-                <a class="tab{% if current == 'index' %} is-active{% endif %}" href="{% url 'index' %}"{% if current == 'index' %} aria-current="page"{% endif %}>Resumo</a>
-                <a class="tab{% if current == 'flashcards' %} is-active{% endif %}" href="{% url 'flashcards' %}"{% if current == 'flashcards' %} aria-current="page"{% endif %}>Flashcards</a>
-                <a class="tab{% if current == 'exercicios' %} is-active{% endif %}" href="{% url 'exercicios' %}"{% if current == 'exercicios' %} aria-current="page"{% endif %}>Exercícios</a>
-            </nav>
-        </div>
+    <header class="topo">
+        <a class="marca" href="{% url 'index' %}">PG.AI</a>
+        <nav class="abas" aria-label="Seções">
+            <a class="aba" href="{% url 'index' %}"{% if current == 'index' %} aria-current="page"{% endif %}>{% if current == 'index' %}<span class="aba__fundo"></span>{% endif %}<span class="aba__conteudo">{% include "includes/icone.html" with nome="resumo" %}<span>Resumo</span></span></a>
+            <a class="aba" href="{% url 'flashcards' %}"{% if current == 'flashcards' %} aria-current="page"{% endif %}>{% if current == 'flashcards' %}<span class="aba__fundo"></span>{% endif %}<span class="aba__conteudo">{% include "includes/icone.html" with nome="cards" %}<span>Flashcards</span></span></a>
+            <a class="aba" href="{% url 'exercicios' %}"{% if current == 'exercicios' %} aria-current="page"{% endif %}>{% if current == 'exercicios' %}<span class="aba__fundo"></span>{% endif %}<span class="aba__conteudo">{% include "includes/icone.html" with nome="exercicios" %}<span>Exercícios</span></span></a>
+        </nav>
+        <button type="button" class="tema" data-tema aria-label="Trocar tema" hidden>
+            <span data-icone-lua>{% include "includes/icone.html" with nome="lua" %}</span>
+            <span data-icone-sol hidden>{% include "includes/icone.html" with nome="sol" %}</span>
+        </button>
     </header>
     {% endwith %}
 
-    <main class="page">
-        <form method="POST" class="composer" data-composer>
-            {% csrf_token %}
-            <label class="composer__label" for="user_prompt">{% block prompt_label %}{% endblock %}</label>
-            <textarea id="user_prompt" name="user_prompt" rows="3" required placeholder="{% block placeholder %}{% endblock %}">{{ prompt }}</textarea>
-            <div class="composer__actions">
-                {% block composer_extra %}{% endblock %}
-                <button type="submit" class="button" data-submit>
-                    <span class="spinner" data-spinner hidden></span>
-                    <span data-submit-label>Gerar</span>
-                </button>
-            </div>
-        </form>
+    <main class="pagina" data-pagina data-estado="{% if result %}resultado{% else %}inicio{% endif %}">
+        <h1 class="pergunta" data-pergunta{% if result %} hidden{% endif %}>{% block pergunta %}{% endblock %}</h1>
 
-        {% if error %}
-            <div class="alert" role="alert">{{ error }}</div>
+        <div class="composicao">
+            {% if error %}
+                <div class="aviso" role="alert" data-aviso>
+                    {% include "includes/icone.html" with nome="aviso" %}
+                    <div class="aviso__corpo">
+                        <p class="aviso__titulo">{{ error.title }}</p>
+                        {% if error.message %}<p class="aviso__texto">{{ error.message }}</p>{% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <form method="POST" class="composer{% block composer_class %}{% endblock %}" data-composer>
+                {% csrf_token %}
+                <div class="composer__campo quadriculado">
+                    <label class="composer__rotulo" for="user_prompt">{% block rotulo %}Tema{% endblock %}</label>
+                    <textarea id="user_prompt" name="user_prompt" rows="1" required placeholder="{% block placeholder %}{% endblock %}">{{ prompt }}</textarea>
+                </div>
+                <div class="composer__rodape">
+                    {% block composer_info %}
+                        <p class="composer__nota">
+                            <span class="so-desktop">O Gemini responde e pode errar. Não envie dados sensíveis.</span>
+                            <span class="so-celular">Gemini · pode errar</span>
+                        </p>
+                    {% endblock %}
+                    {% block composer_editar %}{% endblock %}
+                    <button type="submit" class="botao" data-submit data-rotulo="{{ acao }}">{% if error %}Tentar novamente{% else %}{{ acao }}{% endif %}</button>
+                </div>
+            </form>
+        </div>
+
+        {% if not result and not error %}
+            <section class="exemplos" data-exemplos aria-labelledby="exemplos-titulo">
+                <h2 class="exemplos__titulo" id="exemplos-titulo">Experimente um exemplo</h2>
+                <div class="exemplos__lista">
+                    {% block exemplos %}{% endblock %}
+                </div>
+            </section>
         {% endif %}
 
-        {% block result %}{% endblock %}
+        <section class="preparo folha" data-preparo hidden>
+            <h2 class="preparo__titulo" data-preparo-titulo>{% block preparo_titulo %}{% endblock %}</h2>
+            <div class="preparo__linhas" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="preparo__figura quadriculado" aria-hidden="true"></div>
+            <div class="preparo__linhas preparo__linhas--fim" aria-hidden="true"><span></span><span></span></div>
+        </section>
+        <p class="so-leitor" role="status" data-anuncio></p>
+
+        <div class="resultado" data-resultado>
+            {% block result %}{% endblock %}
+        </div>
     </main>
 </body>
 </html>

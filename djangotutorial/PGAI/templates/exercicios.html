@@ -1,25 +1,49 @@
 {% extends "base.html" %}
+{% load static notacao %}
 
 {% block title %}Exercícios{% endblock %}
-{% block prompt_label %}Sobre qual tema?{% endblock %}
+{% block pergunta %}Sobre qual tema?{% endblock %}
+{% block rotulo %}Tema{% endblock %}
 {% block placeholder %}Ex.: potência elétrica em resistores{% endblock %}
+{% block preparo_titulo %}Criando o exercício…{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/exercicios.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/exercicios.js' %}" defer></script>{% endblock %}
+
+{% block exemplos %}
+    <button type="button" class="botao botao--suave" data-exemplo>Potência elétrica</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Momento fletor</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Equação de Bernoulli</button>
+{% endblock %}
 
 {% block result %}
     {% if result %}
-        <section class="panel exercise" data-exercise data-correct="{{ result.correta }}">
-            <h1>{{ result.pergunta }}</h1>
-            <div class="options">
-                {% for alternativa in result.alternativas %}
-                    <button type="button" class="option" data-option="{{ alternativa.letra }}">
-                        <span class="option__letter">{{ alternativa.letra }}</span>
-                        <span class="option__text">{{ alternativa.texto }}</span>
-                    </button>
-                {% endfor %}
+        <section class="folha exercicio" data-exercise data-correct="{{ result.correta }}" data-tema="{{ prompt }}" aria-labelledby="exercicio-pergunta">
+            <div class="exercicio__conteudo">
+                <h1 class="exercicio__pergunta" id="exercicio-pergunta">{{ result.pergunta|notacao }}</h1>
+                <div class="alternativas">
+                    {% for alternativa in result.alternativas %}
+                        <button type="button" class="alternativa" data-option="{{ alternativa.letra }}">
+                            <span class="alternativa__letra" data-letra>{{ alternativa.letra }}</span>
+                            <span class="alternativa__conteudo">
+                                <span class="alternativa__situacao" data-situacao hidden></span>
+                                <span class="alternativa__texto">{{ alternativa.texto|notacao }}</span>
+                            </span>
+                        </button>
+                    {% endfor %}
+                </div>
+                <div class="explicacao" data-feedback hidden>
+                    <h2 class="explicacao__titulo" data-verdict></h2>
+                    <p class="explicacao__texto" data-explicacao>{{ result.explicacao|notacao }}</p>
+                    <div class="explicacao__acoes">
+                        <button type="button" class="botao" data-outro>Criar outro exercício</button>
+                    </div>
+                </div>
             </div>
-            <div class="feedback" data-feedback role="status" hidden>
-                <p class="feedback__verdict" data-verdict></p>
-                <p>{{ result.explicacao }}</p>
-            </div>
+            <p class="so-leitor" role="status" data-veredito-anuncio></p>
+            <template data-icone="check">{% include "includes/icone.html" with nome="check" %}</template>
+            <template data-icone="x">{% include "includes/icone.html" with nome="x" %}</template>
+            {% include "includes/carimbo.html" with tema=prompt folha="Exercício" %}
         </section>
     {% endif %}
 {% endblock %}

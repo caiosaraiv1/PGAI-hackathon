@@ -30,13 +30,25 @@ class ViewTests(SimpleTestCase):
     def test_static_files_are_found(self, _client):
         self.assertIsNotNone(finders.find("css/app.css"))
         self.assertIsNotNone(finders.find("js/app.js"))
+        for name in ("resumo", "flashcards", "exercicios"):
+            self.assertIsNotNone(finders.find(f"css/{name}.css"))
+            self.assertIsNotNone(finders.find(f"js/{name}.js"))
+
+    def test_theme_button_is_on_every_page(self, _client):
+        self.assertIsNotNone(finders.find("css/escuro.css"))
+        self.assertIsNotNone(finders.find("js/tema.js"))
+        for url in ("/", "/flashcards/", "/exercicios/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'class="tema"', count=1)
+                self.assertContains(response, 'media="(prefers-color-scheme: dark)"', count=1)
 
     def test_summary_renders_sections(self, _client):
         response = self.client.post("/", {"user_prompt": "Lei de Ohm"})
         self.assertContains(response, "<h1>Lei de Ohm</h1>", html=True)
         self.assertContains(response, "Cálculo passo a passo")
         self.assertContains(response, "<li>Isole a corrente: I = V / R.</li>", html=True)
-        self.assertContains(response, "<pre>V = R * I</pre>", html=True)
+        self.assertContains(response, "<pre>V = R · I</pre>", html=True)
 
     def test_summary_escapes_model_output(self, _client):
         response = self.client.post("/", {"user_prompt": "Lei de Ohm"})
@@ -53,7 +65,7 @@ class ViewTests(SimpleTestCase):
         response = self.client.post("/flashcards/", {"user_prompt": "Lei de Ohm", "quantity": "2"})
         self.assertContains(response, "data-card", count=2)
         self.assertContains(response, "1 de 2")
-        self.assertContains(response, '<option value="2" selected>2</option>', html=True)
+        self.assertContains(response, '<input type="radio" name="quantity" value="2" checked>', html=True)
 
     def test_single_flashcard_has_no_navigation(self, _client):
         response = self.client.post("/flashcards/", {"user_prompt": "Lei de Ohm", "quantity": "1"})
@@ -82,6 +94,7 @@ class ViewTests(SimpleTestCase):
         for url in ("/", "/flashcards/", "/exercicios/"):
             with self.subTest(url=url):
                 response = self.client.post(url, {"user_prompt": "mock:invalido"})
+                self.assertContains(response, llm.InvalidResponse.title, status_code=502)
                 self.assertContains(response, llm.InvalidResponse.message, status_code=502)
                 self.assertContains(response, 'role="alert"', status_code=502)
                 self.assertNotContains(response, "não encontrada", status_code=502)
@@ -117,3 +130,15 @@ class ViewTests(SimpleTestCase):
             response = self.client.post("/flashcards/", {"user_prompt": "Lei de Ohm"})
         self.assertNotContains(response, "<b>a</b>")
         self.assertContains(response, "&lt;b&gt;a&lt;/b&gt;")
+
+    def test_quantity_selector_has_five_radios(self, _client):
+        response = self.client.get("/flashcards/")
+        self.assertContains(response, 'name="quantity"', count=5)
+
+    def test_start_shows_examples_and_error_hides_them(self, _client):
+        for url in ("/", "/flashcards/", "/exercicios/"):
+            with self.subTest(url=url):
+                self.assertContains(self.client.get(url), "Experimente um exemplo")
+                response = self.client.post(url, {"user_prompt": "mock:429"})
+                self.assertNotContains(response, "Experimente um exemplo", status_code=429)
+                self.assertContains(response, "Tentar novamente", status_code=429)

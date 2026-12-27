@@ -19,10 +19,10 @@ def _render_page(request, template, generate, **context):
             try:
                 context['result'] = generate(user_prompt)
             except llm.LLMError as e:
-                context['error'] = e.message
+                context['error'] = {'title': e.title, 'message': e.message}
                 status = e.status
         else:
-            context['error'] = "Por favor, forneça um prompt."
+            context['error'] = {'title': "Por favor, forneça um prompt."}
             status = 400
 
     return render(request, template, context, status=status)
@@ -30,7 +30,7 @@ def _render_page(request, template, generate, **context):
 
 # View da tela de resumo (assistente de engenharia)
 def index(request):
-    return _render_page(request, "index.html", llm.explain_concept)
+    return _render_page(request, "index.html", llm.explain_concept, acao="Explicar")
 
 
 def _flashcard_quantity(request):
@@ -48,10 +48,11 @@ def flashcards(request):
         request, "flashcards.html",
         lambda topic: llm.generate_flashcards(topic, quantity),
         quantity=quantity,
-        quantity_options=range(MIN_FLASHCARDS, MAX_FLASHCARDS + 1)
+        quantity_options=range(MIN_FLASHCARDS, MAX_FLASHCARDS + 1),
+        acao="Criar flashcards"
     )
 
 
 # View da tela de exercícios (múltipla escolha)
 def exercicios(request):
-    return _render_page(request, "exercicios.html", llm.generate_exercise)
+    return _render_page(request, "exercicios.html", llm.generate_exercise, acao="Criar exercício")

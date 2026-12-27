@@ -1,0 +1,19 @@
+/* Tema escuro: troca só os tokens de app.css. O atributo media do <link> decide quando vale (js/tema.js). */
+:root {
+    color-scheme: dark;
+    --fundo: #171717;
+    --papel: #212121;
+    --grade: #353535;
+    --linha: #4a4a4a;
+    --tinta: #f2f2f2;
+    --tinta2: #b5b5b5;
+    --acao: #f2f2f2;
+    --sobre-acao: #171717;
+    --acao-suave: #363636;
+    --sucesso: #6fd69a;
+    --sucesso-suave: #1c3527;
+    --erro: #ff9d94;
+    --erro-suave: #452524;
+    --sombra-folha: 0 12px 32px rgb(0 0 0 / 0.4);
+    --sombra-flutua: 0 6px 20px rgb(0 0 0 / 0.4);
+}

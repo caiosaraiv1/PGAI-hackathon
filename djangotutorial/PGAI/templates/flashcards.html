@@ -1,47 +1,87 @@
 {% extends "base.html" %}
+{% load static %}
+{% load notacao %}
 
 {% block title %}Flashcards{% endblock %}
-{% block prompt_label %}Sobre qual tema?{% endblock %}
+{% block pergunta %}Sobre qual tema?{% endblock %}
+{% block rotulo %}<span class="so-desktop">Tema</span><span class="so-celular">Tema · <span data-total>{% if result %}{{ result|length }} card{{ result|length|pluralize }}{% else %}{{ quantity }} card{{ quantity|pluralize }}{% endif %}</span></span>{% endblock %}
 {% block placeholder %}Ex.: circuitos em série e em paralelo{% endblock %}
+{% block preparo_titulo %}Criando os flashcards…{% endblock %}
 
-{% block composer_extra %}
-    <label class="quantity">
-        <span>Quantidade</span>
-        <select name="quantity">
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/flashcards.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/flashcards.js' %}" defer></script>{% endblock %}
+
+{% block exemplos %}
+    <button type="button" class="botao botao--suave" data-exemplo>Leis de Newton</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Resistência dos materiais</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Álgebra linear</button>
+{% endblock %}
+
+{% block composer_class %} composer--cards{% endblock %}
+
+{% block composer_info %}
+    <div class="quantidade" role="radiogroup" aria-labelledby="quantidade-rotulo">
+        <span class="quantidade__rotulo" id="quantidade-rotulo">Quantidade</span>
+        <span class="seletor">
             {% for option in quantity_options %}
-                <option value="{{ option }}"{% if option == quantity %} selected{% endif %}>{{ option }}</option>
+                <label class="seletor__opcao">
+                    <input type="radio" name="quantity" value="{{ option }}"{% if option == quantity %} checked{% endif %}>
+                    <span>{{ option }}</span>
+                </label>
             {% endfor %}
-        </select>
-    </label>
+        </span>
+    </div>
+{% endblock %}
+
+{% block composer_editar %}
+    {% if result %}
+        <button type="button" class="botao botao--suave composer__editar" data-editar hidden>Editar</button>
+    {% endif %}
 {% endblock %}
 
 {% block result %}
     {% if result %}
-        <section class="deck" data-deck aria-label="Flashcards">
-            {% for card in result %}
-                <button type="button" class="flashcard" data-card aria-pressed="false"{% if not forloop.first %} hidden{% endif %}>
-                    <span class="flashcard__inner">
-                        <span class="flashcard__face flashcard__face--front" data-face="front">
-                            <span class="flashcard__label">Frente</span>
-                            <span class="flashcard__text">{{ card.frente }}</span>
-                            <span class="flashcard__hint">Clique para ver o verso</span>
+        <section class="deck" data-deck data-restantes="{{ result|length|add:'-1' }}" aria-label="Flashcards">
+            <div class="deck__pilha">
+                {% for card in result %}
+                    <button type="button" class="flashcard" data-card{% if not forloop.first %} hidden{% endif %}>
+                        <span class="flashcard__inner">
+                            <span class="flashcard__face flashcard__face--front folha" data-face="front">
+                                <span class="flashcard__area quadriculado">
+                                    <span class="flashcard__text">{{ card.frente|notacao }}</span>
+                                </span>
+                                <span class="flashcard__rodape">
+                                    <span class="flashcard__lado">Frente</span>
+                                    <span class="flashcard__virar">{% include "includes/icone.html" with nome="virar" %}Ver o verso</span>
+                                </span>
+                            </span>
+                            <span class="flashcard__face flashcard__face--back folha" data-face="back" aria-hidden="true">
+                                <span class="flashcard__area">
+                                    <span class="flashcard__text">{{ card.verso|notacao }}</span>
+                                </span>
+                                <span class="flashcard__rodape">
+                                    <span class="flashcard__lado">Verso</span>
+                                    <span class="flashcard__virar">{% include "includes/icone.html" with nome="virar" %}Ver a frente</span>
+                                </span>
+                            </span>
                         </span>
-                        <span class="flashcard__face flashcard__face--back" data-face="back" aria-hidden="true">
-                            <span class="flashcard__label">Verso</span>
-                            <span class="flashcard__text">{{ card.verso }}</span>
-                            <span class="flashcard__hint">Clique para voltar à frente</span>
-                        </span>
-                    </span>
-                </button>
-            {% endfor %}
+                    </button>
+                {% endfor %}
+                <span class="deck__folha" aria-hidden="true"></span>
+                <span class="deck__folha" aria-hidden="true"></span>
+            </div>
+            <span class="so-leitor" aria-live="polite" data-leitura></span>
 
-            {% if result|length > 1 %}
-                <div class="deck__nav">
-                    <button type="button" class="icon-button" data-previous aria-label="Card anterior">‹</button>
-                    <span data-position aria-live="polite">1 de {{ result|length }}</span>
-                    <button type="button" class="icon-button" data-next aria-label="Próximo card">›</button>
-                </div>
-            {% endif %}
+            <div class="deck__rodape">
+                {% if result|length > 1 %}
+                    <div class="deck__nav">
+                        <button type="button" class="deck__botao" data-previous aria-label="Card anterior" disabled>{% include "includes/icone.html" with nome="prev" %}</button>
+                        <span class="deck__posicao" data-position aria-live="polite">1 de {{ result|length }}</span>
+                        <button type="button" class="deck__botao" data-next aria-label="Próximo card">{% include "includes/icone.html" with nome="next" %}</button>
+                    </div>
+                {% endif %}
+                <p class="deck__origem">Gerado pelo Gemini. Confira antes de usar.</p>
+            </div>
         </section>
     {% endif %}
 {% endblock %}
