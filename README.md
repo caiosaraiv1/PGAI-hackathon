@@ -2,20 +2,27 @@
 
 Aplicação web em Django que usa a Gemini API (`gemini-3.8-flash` por padrão) para ajudar estudantes de engenharia: explica conceitos, gera flashcards e cria questões de múltipla escolha a partir de um tema digitado pelo usuário. Projeto desenvolvido em equipe durante um hackathon.
 
-<!--
-  Captura de tela: substitua o caminho abaixo pela imagem da aplicação e descomente.
-  ![Tela do PGAI](docs/screenshot.png)
--->
+![Resumo da Lei de Ohm no tema claro](docs/resumo-claro.png)
+
+![Flashcards no tema escuro](docs/flashcards-escuro.png)
 
 ## Funcionalidades implementadas
 
 | Tela | Rota | O que faz |
 |---|---|---|
-| **Resumo** (assistente) | `/` | O usuário escreve uma pergunta e o modelo responde como assistente de engenharia, em seções com parágrafos, listas de passos e, quando ajudam, fórmulas ou diagramas em texto puro. |
-| **Flashcards** | `/flashcards/` | A partir de um tema, gera de **1 a 5** flashcards por envio. O card vira ao clicar, com navegação entre os cards. |
-| **Exercícios** | `/exercicios/` | A partir de um tema, gera **uma** questão de múltipla escolha com 4 alternativas (A–D). Ao clicar em uma alternativa, o app marca certa ou errada e mostra a explicação. |
+| **Resumo** (assistente) | `/` | O usuário escreve uma pergunta e o modelo responde como assistente de engenharia, em seções com parágrafos, listas de passos e, quando ajudam, fórmulas ou diagramas em texto puro. Em telas largas, um índice leva a cada seção. Dali também dá para criar flashcards ou um exercício sobre o mesmo tema. |
+| **Flashcards** | `/flashcards/` | A partir de um tema, gera de **1 a 5** flashcards por envio. O card vira ao clicar, com navegação por botões ou pelas setas do teclado. |
+| **Exercícios** | `/exercicios/` | A partir de um tema, gera **uma** questão de múltipla escolha com 4 alternativas (A–D). Ao clicar em uma alternativa, o app marca certa ou errada, mostra a explicação e permite criar outro exercício do mesmo tema. |
 
-A interface é responsiva, tem tema claro e escuro (segue o sistema até você escolher no botão do topo) e mostra uma folha em preparo enquanto espera o modelo, além de avisos específicos para limite de requisições (429), indisponibilidade (503) e resposta inválida. Cada envio é uma chamada independente ao modelo: não há histórico de conversa, contas de usuário nem dados persistidos.
+**Interface**
+
+- Funciona no computador e no celular, onde a barra de abas fica na base da tela.
+- Tem tema claro e escuro: segue o sistema até você escolher no botão do topo, e a escolha fica salva no navegador.
+- Mostra uma folha em preparo enquanto espera o modelo e avisos específicos para limite de requisições (429), indisponibilidade (503) e resposta inválida.
+- Anima a troca entre as telas nos navegadores com suporte a View Transitions entre páginas; nos demais, a troca é direta. As animações são desligadas para quem prefere movimento reduzido.
+- Os exemplos da tela inicial só preenchem o campo, sem gastar cota.
+
+Cada envio é uma chamada independente ao modelo: não há histórico de conversa, contas de usuário nem dados persistidos.
 
 ## Stack
 
@@ -124,7 +131,7 @@ Para ver os estados de erro, digite um destes textos no campo de qualquer tela:
 
 ## Testes
 
-Os testes usam apenas mocks e nunca chamam a API.
+Os testes cobrem os serviços, as views, as três telas e o filtro de notação. Usam apenas mocks e nunca chamam a API.
 
 ```bash
 cd djangotutorial
@@ -137,6 +144,7 @@ python manage.py test PGAI
 PGAI-hackathon/
 ├── .env.example            # variáveis de ambiente necessárias (sem valores)
 ├── requirements.txt
+├── docs/                   # capturas de tela deste README
 └── djangotutorial/         # projeto Django (rode o manage.py daqui)
     ├── manage.py
     └── PGAI/
@@ -163,7 +171,7 @@ PGAI-hackathon/
 
 ## Autoria
 
-Projeto desenvolvido em equipe durante o hackathon. Fui responsávelpela **integração com a OpenAI API** e pela **engenharia de prompts**: os system prompts e os formatos de saída que o backend interpreta.
+Projeto desenvolvido em equipe durante o hackathon. Fui responsável pela **integração com a OpenAI API** e pela **engenharia de prompts**: os system prompts e os formatos de saída que o backend interpreta.
 
 ## Desafio do hackathon
 
