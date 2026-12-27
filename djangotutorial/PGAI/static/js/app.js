@@ -6,97 +6,102 @@
         history.replaceState(null, "", location.href);
     }
 
-    // Formulário: botão desabilitado e indicador enquanto espera a resposta
-    function setLoading(composer, loading) {
-        composer.querySelector("[data-submit]").disabled = loading;
-        composer.querySelector("[data-spinner]").hidden = !loading;
-        composer.querySelector("[data-submit-label]").textContent = loading ? "Gerando…" : "Gerar";
-        composer.setAttribute("aria-busy", String(loading));
-    }
-
+    var page = document.querySelector("[data-pagina]");
     var composer = document.querySelector("[data-composer]");
+    var field = composer.querySelector("textarea");
+    var submit = composer.querySelector("[data-submit]");
+    var edit = composer.querySelector("[data-editar]");
+    var total = composer.querySelector("[data-total]");
+    var announcer = document.querySelector("[data-anuncio]");
+    var mobile = window.matchMedia("(max-width: 767px)");
+    var serverState = page.dataset.estado;
+    var serverLabel = submit.textContent;
+
+    function isCompact() {
+        return page.dataset.estado === "resultado" || page.dataset.estado === "gerando";
+    }
+
+    // Sem suporte a field-sizing, a altura do campo compacto é ajustada aqui
+    function fitField() {
+        if (window.CSS && CSS.supports("field-sizing", "content")) {
+            return;
+        }
+        field.style.height = "";
+        if (isCompact()) {
+            field.style.height = field.scrollHeight + "px";
+        }
+    }
+
+    // Estado "gerando": barra compacta com o botão desabilitado e a folha em preparo
+    function setGenerating(generating) {
+        page.dataset.estado = generating ? "gerando" : serverState;
+        submit.disabled = generating;
+        submit.textContent = generating ? submit.dataset.rotulo : serverLabel;
+        field.readOnly = generating;
+        composer.setAttribute("aria-busy", String(generating));
+        if (edit) {
+            edit.disabled = generating;
+        }
+        document.querySelector("[data-preparo]").hidden = !generating;
+        announcer.textContent = generating
+            ? document.querySelector("[data-preparo-titulo]").textContent
+            : "";
+        document.querySelector("[data-pergunta]").hidden = serverState === "resultado" || generating;
+        fitField();
+    }
+
     composer.addEventListener("submit", function () {
-        setLoading(composer, true);
-    });
-
-    // Ao voltar pelo histórico, o navegador pode restaurar a página com o botão desabilitado
-    window.addEventListener("pageshow", function () {
-        setLoading(composer, false);
-    });
-
-    // Flashcards: vira ao clicar e navega entre os cards
-    function setFlipped(card, flipped) {
-        card.classList.toggle("is-flipped", flipped);
-        card.setAttribute("aria-pressed", String(flipped));
-        card.querySelector("[data-face='front']").setAttribute("aria-hidden", String(flipped));
-        card.querySelector("[data-face='back']").setAttribute("aria-hidden", String(!flipped));
-    }
-
-    function setupDeck(deck) {
-        var cards = Array.prototype.slice.call(deck.querySelectorAll("[data-card]"));
-        var previous = deck.querySelector("[data-previous]");
-        var next = deck.querySelector("[data-next]");
-        var position = deck.querySelector("[data-position]");
-        var current = 0;
-
-        function show(index) {
-            setFlipped(cards[current], false);
-            cards[current].hidden = true;
-            current = index;
-            cards[current].hidden = false;
-            position.textContent = (current + 1) + " de " + cards.length;
-            previous.disabled = current === 0;
-            next.disabled = current === cards.length - 1;
+        var quantity = composer.querySelector("input[name='quantity']:checked");
+        if (total && quantity) {
+            total.textContent = quantity.value + (quantity.value === "1" ? " card" : " cards");
         }
+        setGenerating(true);
+        window.scrollTo(0, 0);
+    });
 
-        cards.forEach(function (card) {
-            card.addEventListener("click", function () {
-                setFlipped(card, !card.classList.contains("is-flipped"));
-            });
+    // Ao voltar pelo histórico, o navegador pode restaurar a página presa em "gerando"
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted && page.dataset.estado === "gerando") {
+            setGenerating(false);
+        }
+    });
+
+    // Exemplos só preenchem o campo: nada é enviado, para não gastar a cota
+    document.querySelectorAll("[data-exemplo]").forEach(function (example) {
+        example.addEventListener("click", function () {
+            field.value = example.textContent.trim();
+            field.focus();
+            fitField();
         });
+    });
 
-        if (position) {
-            previous.addEventListener("click", function () {
-                show(current - 1);
-            });
-            next.addEventListener("click", function () {
-                show(current + 1);
-            });
-            show(0);
-        }
+    // Celular, flashcards: "Editar" reabre o formulário completo, com tema e quantidade
+    function openEditor() {
+        serverState = "editando";
+        serverLabel = submit.dataset.rotulo;
+        page.dataset.estado = serverState;
+        submit.textContent = serverLabel;
+        document.querySelector("[data-pergunta]").hidden = false;
+        document.querySelector("[data-resultado]").hidden = true;
+        edit.hidden = true;
+        fitField();
+        field.focus();
     }
 
-    // Exercícios: marca certa/errada no primeiro clique e mostra a explicação
-    function setupExercise(exercise) {
-        var options = Array.prototype.slice.call(exercise.querySelectorAll("[data-option]"));
-        var correct = exercise.dataset.correct;
-        var feedback = exercise.querySelector("[data-feedback]");
-        var verdict = exercise.querySelector("[data-verdict]");
-
-        options.forEach(function (option) {
-            option.addEventListener("click", function () {
-                var chosen = option.dataset.option;
-                var isCorrect = chosen === correct;
-
-                options.forEach(function (item) {
-                    item.disabled = true;
-                    if (item.dataset.option === correct) {
-                        item.classList.add("is-correct");
-                    }
-                });
-                if (!isCorrect) {
-                    option.classList.add("is-wrong");
-                }
-
-                verdict.textContent = isCorrect
-                    ? "Correto!"
-                    : "Incorreto. A resposta certa é a alternativa " + correct + ".";
-                verdict.classList.add(isCorrect ? "is-correct" : "is-wrong");
-                feedback.hidden = false;
-            });
+    if (edit) {
+        edit.hidden = false;
+        edit.addEventListener("click", openEditor);
+        field.addEventListener("focus", function () {
+            if (mobile.matches && page.dataset.estado === "resultado") {
+                openEditor();
+            }
         });
     }
 
-    document.querySelectorAll("[data-deck]").forEach(setupDeck);
-    document.querySelectorAll("[data-exercise]").forEach(setupExercise);
+    field.addEventListener("input", fitField);
+    window.addEventListener("resize", fitField);
+    fitField();
+    if (document.fonts) {
+        document.fonts.ready.then(fitField);
+    }
 })();

@@ -1,0 +1,204 @@
+/* Folha de flashcards (usa os tokens e as classes de app.css) */
+
+.deck {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* Card: duas faces na mesma célula da grade, por isso têm sempre a mesma altura */
+.flashcard {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 20px;
+    text-align: left;
+    cursor: pointer;
+    perspective: 1600px;
+}
+
+.flashcard.is-turning {
+    position: relative;
+    z-index: 1;
+}
+
+.flashcard__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    transform-style: preserve-3d;
+    transition: transform 0.35s ease-in-out;
+}
+
+.flashcard.is-flipped .flashcard__inner {
+    transform: rotateY(180deg);
+}
+
+.flashcard__face {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: 400px;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    /* A troca de visibilidade acontece no meio do giro */
+    transition: visibility 0s linear 0.175s;
+}
+
+.flashcard__face--back {
+    transform: rotateY(180deg);
+}
+
+.flashcard__face[aria-hidden="true"] {
+    visibility: hidden;
+}
+
+/* 1px de borda já está na face: 47 + 1 = 48 das pranchas */
+.flashcard__area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: 47px 47px 48px;
+}
+
+.flashcard__text {
+    display: block;
+}
+
+.flashcard__face--front .flashcard__text {
+    font-family: var(--fonte-titulo);
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.flashcard__face--back .flashcard__text {
+    font-size: 19px;
+    line-height: 1.55;
+}
+
+.flashcard__rodape {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 60px;
+    padding: 0 19px;
+    border-top: 1px solid var(--linha);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.flashcard__virar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--acao);
+}
+
+/* Folhas atrás: cards que ainda faltam. Ficam invisíveis, mas mantêm o espaço */
+.deck__folha {
+    position: relative;
+    display: block;
+    height: 10px;
+    margin: 0 16px;
+    background: var(--papel);
+    border: 1px solid var(--linha);
+    border-radius: 0 0 12px 12px;
+}
+
+.deck__folha + .deck__folha {
+    margin: 0 32px;
+}
+
+.deck[data-restantes="0"] .deck__folha,
+.deck[data-restantes="1"] .deck__folha + .deck__folha {
+    visibility: hidden;
+}
+
+/* Navegação e nota de origem */
+.deck__rodape {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: 32px;
+}
+
+.deck__nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.deck__botao {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: var(--acao-suave);
+    border: 0;
+    border-radius: 22px;
+    color: var(--acao);
+    cursor: pointer;
+}
+
+.deck__botao:hover:not(:disabled) {
+    filter: brightness(0.94);
+}
+
+.deck__botao:disabled {
+    color: var(--tinta2);
+    cursor: default;
+}
+
+.deck__posicao {
+    min-width: 52px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    text-align: center;
+}
+
+.deck__origem {
+    color: var(--tinta2);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .tela-flashcards .pagina[data-estado="resultado"] > .so-leitor + .resultado {
+        margin-top: 32px;
+    }
+}
+
+@media (max-width: 767px) {
+    .flashcard__face {
+        min-height: 440px;
+    }
+
+    .flashcard__area {
+        padding: 23px 23px 24px;
+    }
+
+    .flashcard__face--front .flashcard__text {
+        font-size: 28px;
+    }
+
+    .flashcard__face--back .flashcard__text {
+        font-size: 17px;
+    }
+
+    .deck__rodape {
+        margin-top: 16px;
+    }
+}

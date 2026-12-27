@@ -15,7 +15,7 @@ Aplicação web em Django que usa a Gemini API (`gemini-3.8-flash` por padrão) 
 | **Flashcards** | `/flashcards/` | A partir de um tema, gera de **1 a 5** flashcards por envio. O card vira ao clicar, com navegação entre os cards. |
 | **Exercícios** | `/exercicios/` | A partir de um tema, gera **uma** questão de múltipla escolha com 4 alternativas (A–D). Ao clicar em uma alternativa, o app marca certa ou errada e mostra a explicação. |
 
-A interface é responsiva e mostra um indicador enquanto espera o modelo, além de avisos específicos para limite de requisições (429), indisponibilidade (503) e resposta inválida. Cada envio é uma chamada independente ao modelo: não há histórico de conversa, contas de usuário nem dados persistidos.
+A interface é responsiva, tem tema claro e escuro (segue o sistema até você escolher no botão do topo) e mostra uma folha em preparo enquanto espera o modelo, além de avisos específicos para limite de requisições (429), indisponibilidade (503) e resposta inválida. Cada envio é uma chamada independente ao modelo: não há histórico de conversa, contas de usuário nem dados persistidos.
 
 ## Stack
 
@@ -149,13 +149,15 @@ PGAI-hackathon/
         │   ├── schemas.py  # schemas Pydantic das respostas
         │   └── fixtures/   # respostas válidas e inválidas do modo mock
         ├── static/
-        │   ├── css/app.css
-        │   └── js/app.js   # carregamento, flashcards e exercícios
+        │   ├── css/        # app.css (tokens e base), escuro.css e um arquivo por tela
+        │   └── js/         # app.js (formulário e estados), tema.js e um arquivo por tela
         ├── templates/
         │   ├── base.html        # cabeçalho, navegação, formulário e alertas
         │   ├── index.html       # assistente ("Resumo")
         │   ├── flashcards.html
-        │   └── exercicios.html
+        │   ├── exercicios.html
+        │   └── includes/        # ícones e carimbo da folha
+        ├── templatetags/   # filtro `notacao` (V = R · I, I²)
         └── tests/          # testes de serviços e views, somente com mocks
 ```
 

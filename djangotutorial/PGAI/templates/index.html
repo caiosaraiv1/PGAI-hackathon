@@ -1,31 +1,87 @@
 {% extends "base.html" %}
+{% load static %}
+{% load notacao %}
 
 {% block title %}Resumo{% endblock %}
-{% block prompt_label %}O que você quer entender?{% endblock %}
+{% block pergunta %}O que você quer entender?{% endblock %}
+{% block rotulo %}Sua pergunta{% endblock %}
 {% block placeholder %}Ex.: explique a Lei de Ohm com um exemplo{% endblock %}
+{% block preparo_titulo %}Escrevendo a explicação…{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/resumo.css' %}">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/resumo.js' %}" defer></script>{% endblock %}
+
+{% block exemplos %}
+    <button type="button" class="botao botao--suave" data-exemplo>Lei de Ohm</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Diagrama de corpo livre</button>
+    <button type="button" class="botao botao--suave" data-exemplo>Primeira lei da termodinâmica</button>
+{% endblock %}
 
 {% block result %}
     {% if result %}
-        <article class="panel summary">
-            <h1>{{ result.titulo }}</h1>
-            {% for secao in result.secoes %}
-                <section>
-                    <h2>{{ secao.titulo }}</h2>
-                    {% for paragrafo in secao.paragrafos %}
-                        <p>{{ paragrafo }}</p>
-                    {% endfor %}
-                    {% if secao.itens %}
-                        <ul>
-                            {% for item in secao.itens %}
-                                <li>{{ item }}</li>
+        <div class="resumo">
+            <nav class="resumo__indice" aria-labelledby="indice-titulo">
+                <div class="indice">
+                    <h2 class="indice__titulo" id="indice-titulo">Nesta folha</h2>
+                    <ul class="indice__lista">
+                        {% for secao in result.secoes %}
+                            <li><a href="#secao-{{ forloop.counter }}"{% if forloop.first %} aria-current="true"{% endif %}>{{ secao.titulo|notacao }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </nav>
+
+            <article class="folha">
+                <div class="resumo__conteudo">
+                    <h1>{{ result.titulo|notacao }}</h1>
+                    {% for secao in result.secoes %}
+                        <section class="resumo__secao" id="secao-{{ forloop.counter }}" tabindex="-1">
+                            <h2>{{ secao.titulo|notacao }}</h2>
+                            {% for paragrafo in secao.paragrafos %}
+                                <p>{{ paragrafo|notacao }}</p>
                             {% endfor %}
-                        </ul>
-                    {% endif %}
-                    {% if secao.bloco %}
-                        <pre>{{ secao.bloco }}</pre>
-                    {% endif %}
-                </section>
-            {% endfor %}
-        </article>
+                            {% if secao.itens %}
+                                <ul>
+                                    {% for item in secao.itens %}
+                                        <li>{{ item|notacao }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            {% if secao.bloco %}
+                                {# Uma linha é fórmula; várias são diagrama, que mantém os caracteres e espaços originais #}
+                                {% with linhas=secao.bloco.splitlines %}
+                                    {% if linhas|length > 1 %}
+                                        <div class="bloco bloco--diagrama quadriculado" data-bloco="Diagrama" tabindex="0" role="region" aria-label="Diagrama">
+                                            <pre>{{ secao.bloco }}</pre>
+                                        </div>
+                                    {% else %}
+                                        <div class="bloco bloco--formula quadriculado" data-bloco="Fórmula" tabindex="0" role="region" aria-label="Fórmula">
+                                            <pre>{{ secao.bloco.strip|notacao }}</pre>
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        </section>
+                    {% endfor %}
+                </div>
+                {% include "includes/carimbo.html" with tema=result.titulo|notacao folha="Resumo" %}
+            </article>
+
+            <aside class="resumo__continuar" aria-labelledby="continuar-titulo">
+                <h2 id="continuar-titulo">Continue com este tema</h2>
+                <div class="resumo__acoes">
+                    <form method="POST" action="{% url 'flashcards' %}" data-continuar="Criando flashcards…">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_prompt" value="{{ result.titulo }}">
+                        <button type="submit" class="botao botao--suave">Criar flashcards</button>
+                    </form>
+                    <form method="POST" action="{% url 'exercicios' %}" data-continuar="Criando exercício…">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_prompt" value="{{ result.titulo }}">
+                        <button type="submit" class="botao botao--suave">Criar exercício</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
     {% endif %}
 {% endblock %}

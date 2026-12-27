@@ -1,0 +1,15 @@
+{# Carimbo da folha de resultado. Uso: include "includes/carimbo.html" with tema=... folha="Resumo" #}
+<footer class="carimbo">
+    <div class="carimbo__celula">
+        <span class="carimbo__rotulo">Tema</span>
+        <span class="carimbo__valor">{{ tema }}</span>
+    </div>
+    <div class="carimbo__celula">
+        <span class="carimbo__rotulo">Folha</span>
+        <span class="carimbo__valor">{{ folha }}</span>
+    </div>
+    <div class="carimbo__celula carimbo__celula--origem">
+        <span class="carimbo__rotulo">Gerado pelo Gemini</span>
+        <span class="carimbo__valor">Confira antes de usar</span>
+    </div>
+</footer>

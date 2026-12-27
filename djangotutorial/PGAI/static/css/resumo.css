@@ -1,0 +1,253 @@
+/* Folha de resumo (usa os tokens e as classes de app.css) */
+.resumo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* O índice só existe quando as laterais cabem ao lado da folha */
+.resumo__indice {
+    display: none;
+}
+
+.resumo__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding: 39px;
+}
+
+.resumo__conteudo h1 {
+    font-family: var(--fonte-titulo);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 48px;
+}
+
+.resumo__secao {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    scroll-margin-top: 16px;
+}
+
+/* A seção só recebe foco pelo índice */
+.resumo__secao:focus {
+    outline: none;
+}
+
+.resumo__secao h2 {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.resumo__secao p,
+.resumo__secao li {
+    font-size: 17px;
+    line-height: 27px;
+}
+
+.resumo__secao ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.resumo__secao li {
+    position: relative;
+    padding-left: 22px;
+}
+
+.resumo__secao li::before {
+    content: "•" / "";
+    position: absolute;
+    left: 0;
+    color: var(--acao);
+    font-weight: 700;
+}
+
+/* Fórmula e diagrama: margem automática centraliza sem cortar o lado esquerdo quando há rolagem */
+.bloco {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+}
+
+.bloco pre {
+    flex: none;
+    width: max-content;
+    margin: 0 auto;
+    padding: 0 16px;
+    overflow-wrap: normal;
+    font-variant-ligatures: none;
+}
+
+.bloco--formula {
+    min-height: 160px;
+    padding: 24px 0;
+}
+
+.bloco--formula pre {
+    font-family: var(--fonte-titulo);
+    font-size: 56px;
+    font-style: italic;
+    line-height: 1.1;
+}
+
+.bloco--diagrama {
+    padding: 39px 0;
+}
+
+.bloco--diagrama pre {
+    font-family: var(--fonte-mono);
+    font-size: 18px;
+    line-height: 1.34;
+}
+
+/* Continue com este tema */
+.resumo__continuar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.resumo__continuar h2 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+}
+
+.resumo__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 767px) {
+    .resumo {
+        gap: 16px;
+    }
+
+    .resumo__continuar {
+        margin-bottom: 20px;
+    }
+
+    .resumo__conteudo {
+        gap: 28px;
+        padding: 19px;
+    }
+
+    .resumo__conteudo h1 {
+        font-size: 34px;
+        line-height: 37px;
+    }
+
+    .bloco--formula {
+        min-height: 120px;
+        padding: 16px 0;
+    }
+
+    .bloco--formula pre {
+        font-size: 42px;
+    }
+
+    .bloco--diagrama {
+        padding: 34px 0;
+    }
+
+    .bloco--diagrama pre {
+        font-size: 16px;
+        line-height: 1.375;
+    }
+}
+
+/* Laterais: fora do fluxo, para a coluna central não se mover (720 + 2 x (208 + 40)) */
+@media (min-width: 1241px) {
+    .resumo__indice {
+        display: block;
+        position: absolute;
+        top: 16px;
+        right: calc(100% + 40px);
+        bottom: 0;
+        width: 208px;
+    }
+
+    .indice {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+    }
+
+    .indice__titulo {
+        color: var(--tinta2);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 21px;
+    }
+
+    .indice__lista {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .indice a {
+        display: flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        color: var(--tinta2);
+        font-size: 15px;
+        line-height: 20px;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .indice a:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .indice a[aria-current="true"] {
+        background: var(--acao-suave);
+        color: var(--acao);
+        font-weight: 600;
+    }
+
+    .resumo__continuar {
+        position: absolute;
+        top: 16px;
+        left: calc(100% + 40px);
+        width: 208px;
+        padding: 0;
+    }
+
+    .resumo__continuar h2 {
+        font-size: 15px;
+        line-height: 20px;
+    }
+
+    .resumo__acoes {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}

@@ -1,0 +1,148 @@
+/* Folha de exercícios (usa os tokens e as classes de app.css). Os paddings descontam as bordas de 1px e 2px. */
+.exercicio__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 31px;
+}
+
+.exercicio__pergunta {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 31px;
+}
+
+.alternativas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.alternativa {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 13px 15px 13px 13px;
+    background: var(--papel);
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.alternativa[aria-disabled="true"] {
+    cursor: default;
+}
+
+.alternativa__letra {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--acao-suave);
+    border-radius: 16px;
+    color: var(--acao);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.alternativa__conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.alternativa__situacao {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.alternativa__texto {
+    line-height: 23px;
+}
+
+/* Certa e errada: além da cor, mudam o ícone, o texto da situação e a borda */
+.alternativa.is-certa,
+.alternativa.is-errada {
+    padding: 12px 14px 12px 12px;
+    border-width: 2px;
+}
+
+.alternativa.is-certa {
+    background: var(--sucesso-suave);
+    border-color: var(--sucesso);
+}
+
+.alternativa.is-errada {
+    background: var(--erro-suave);
+    border-color: var(--erro);
+}
+
+.is-certa .alternativa__letra {
+    background: var(--sucesso);
+    color: var(--papel);
+}
+
+.is-errada .alternativa__letra {
+    background: var(--erro);
+    color: var(--papel);
+}
+
+.is-certa .alternativa__situacao {
+    color: var(--sucesso);
+}
+
+.is-errada .alternativa__situacao {
+    color: var(--erro);
+}
+
+/* Explicação (só depois da resposta) */
+.explicacao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.explicacao__titulo {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.explicacao__texto {
+    font-size: 17px;
+    line-height: 27px;
+    white-space: pre-line;
+}
+
+.explicacao__acoes {
+    padding-top: 8px;
+}
+
+@media (max-width: 767px) {
+    .exercicio__conteudo {
+        gap: 20px;
+        padding: 19px;
+    }
+
+    .exercicio__pergunta {
+        font-size: 19px;
+        line-height: 27px;
+    }
+}
+
+/* Na prancha o tema fica em uma linha, avançando sobre o respiro direito da célula */
+@media (min-width: 768px) {
+    .exercicio .carimbo__celula:first-child {
+        padding-right: 8px;
+    }
+}

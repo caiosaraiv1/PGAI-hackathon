@@ -43,30 +43,34 @@ MOCK_DELAY_SECONDS = 1
 _rejected_schemas = set()
 
 
-# Erros exibidos na tela: cada classe traz a mensagem e o status HTTP da página
+# Erros exibidos na tela: cada classe traz o título e a mensagem do aviso e o status HTTP da página
 class LLMError(Exception):
     status = 502
-    message = "Não foi possível gerar a resposta. Confira a configuração da API e tente novamente."
+    title = "Não foi possível gerar a resposta"
+    message = "Confira a configuração da API e tente novamente."
 
     def __str__(self):
-        return self.message
+        return f"{self.title}. {self.message}"
 
 
 class RateLimitExceeded(LLMError):
     status = 429
+    title = "Limite de requisições atingido"
     message = (
-        "Limite de requisições atingido. Aguarde um minuto e tente novamente. "
+        "Aguarde um minuto e tente novamente. "
         "Se o aviso continuar, a cota diária acabou e será renovada à meia-noite do horário do Pacífico."
     )
 
 
 class ServiceUnavailable(LLMError):
     status = 503
-    message = "O Gemini está indisponível no momento. Tente novamente em alguns minutos."
+    title = "O Gemini está indisponível no momento"
+    message = "Tente novamente em alguns minutos."
 
 
 class InvalidResponse(LLMError):
-    message = "O modelo enviou uma resposta inválida ou incompleta. Tente gerar novamente."
+    title = "O modelo enviou uma resposta inválida ou incompleta"
+    message = "Tente gerar novamente."
 
 
 # O cliente só é criado na primeira chamada real, então o modo mock dispensa a chave
@@ -131,7 +135,7 @@ def _request_json(schema, system_prompt, user_content, **params):
 
 
 def _generate(schema, system_prompt, user_content, **params):
-    """Obtém a resposta do modelo e a valida; toda falha vira um LLMError com mensagem para a tela."""
+    """Obtém a resposta do modelo e a valida; toda falha vira um LLMError com título e mensagem para a tela."""
     try:
         if _mock_enabled():
             raw = _mock_response(schema, user_content)
